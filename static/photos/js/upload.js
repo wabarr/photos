@@ -5,9 +5,9 @@
 //                 ask Django for signed PUT URLs, swap the file's data for the display JPEG
 //   upload      → Uppy XHRUpload PUTs the display image to its signed URL
 //   postprocess → PUT the thumbnail, then tell Django to finalize the photo
-import { Uppy, Dashboard, XHRUpload } from "../vendor/uppy/uppy.min.mjs";
-import { parse as parseExif } from "../vendor/exifr/lite.esm.mjs";
-import createPica from "../vendor/pica/pica.min.mjs";
+import { Uppy, Dashboard, XHRUpload } from "../vendor/uppy/uppy.min.js";
+import { parse as parseExif } from "../vendor/exifr/lite.esm.js";
+import createPica from "../vendor/pica/pica.min.js";
 import { api, splitTags } from "./api.js";
 
 const DISPLAY_MAX = 2560;
