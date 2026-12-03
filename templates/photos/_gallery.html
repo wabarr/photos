@@ -1,0 +1,82 @@
+<form class="toolbar" method="get">
+  {% if albums %}
+  <label>Album
+    <select name="album">
+      <option value="">All albums</option>
+      {% for a in albums %}<option value="{{ a.id }}" {% if request.GET.album == a.id|stringformat:"s" %}selected{% endif %}>{{ a.name }}</option>{% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <label>Sort
+    <select name="sort">
+      <option value="newest" {% if filters.sort == "newest" %}selected{% endif %}>Newest first</option>
+      <option value="oldest" {% if filters.sort == "oldest" %}selected{% endif %}>Oldest first</option>
+    </select>
+  </label>
+  <label>From <input type="date" name="from" value="{{ filters.from }}"></label>
+  <label>To <input type="date" name="to" value="{{ filters.to }}"></label>
+  {% if filters.tag %}<input type="hidden" name="tag" value="{{ filters.tag }}">{% endif %}
+  <button>Apply</button>
+  <a href="?">Reset</a>
+</form>
+
+{% if tag_chips %}
+<div class="chips">
+  {% for t in tag_chips %}
+  <a class="chip {% if filters.tag == t.slug %}active{% endif %}"
+     href="?{% if filters.tag != t.slug %}tag={{ t.slug }}&{% endif %}sort={{ filters.sort }}&from={{ filters.from }}&to={{ filters.to }}{% if request.GET.album %}&album={{ request.GET.album }}{% endif %}">
+    {{ t.name }} <span>{{ t.n }}</span></a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if can_edit %}
+{% if months %}<div class="select-toggle-row"><button type="button" class="select-toggle" aria-pressed="false">Select</button></div>{% endif %}
+<div class="selectbar" hidden>
+  <span class="sel-count">0 selected</span>
+  <input type="text" class="bulk-tag-input" placeholder="tag name" list="tag-suggestions">
+  <button type="button" data-bulk="tag">Add tag</button>
+  <button type="button" data-bulk="untag">Remove tag</button>
+  {% if is_owner %}
+    {% if move_targets %}
+    <select class="bulk-move-target"><option value="">Move to…</option>{% for a in move_targets %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select>
+    <button type="button" data-bulk="move">Move</button>
+    {% endif %}
+    <button type="button" data-bulk="delete" class="danger">Delete</button>
+  {% endif %}
+  <button type="button" data-bulk="clear">Clear</button>
+  <button type="button" data-bulk="done">Done</button>
+</div>
+<datalist id="tag-suggestions"></datalist>
+{% endif %}
+
+<div id="gallery" class="gallery" data-can-edit="{{ can_edit|yesno:'1,0' }}" data-is-owner="{{ is_owner|yesno:'1,0' }}">
+  {% for month, photos in months %}
+  <h3 class="month">{{ month }}</h3>
+  <div class="grid">
+    {% for p in photos %}
+    <figure class="tile" data-photo-id="{{ p.id }}">
+      <a href="{{ p.urls.display }}" data-pswp-width="{{ p.width }}" data-pswp-height="{{ p.height }}"
+         data-photo-id="{{ p.id }}" data-date="{{ p.sort_date|date:'M j, Y g:i A' }}"
+         data-taken="{{ p.taken_at|date:'c' }}" data-title="{{ p.title }}"
+         data-album="{{ p.album.name }}"
+         data-tags="{% for t in p.tags.all %}{{ t.name }}{% if not forloop.last %}|{% endif %}{% endfor %}"
+         data-tag-slugs="{% for t in p.tags.all %}{{ t.slug }}{% if not forloop.last %}|{% endif %}{% endfor %}">
+        <img src="{{ p.urls.thumb }}" alt="{{ p.title|default:p.original_filename }}" loading="lazy">
+      </a>
+      {% if can_edit %}<input type="checkbox" class="select" aria-label="Select photo">{% endif %}
+    </figure>
+    {% endfor %}
+  </div>
+  {% empty %}
+  <p class="muted">No photos match.</p>
+  {% endfor %}
+</div>
+
+{% if page.has_other_pages %}
+<nav class="pager">
+  {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">← Newer</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">Older →</a>{% endif %}
+</nav>
+{% endif %}

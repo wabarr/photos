@@ -1,0 +1,11 @@
+{% extends "photos/base.html" %}
+{% load photos_tags %}
+{% block title %}No access{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>No access yet</h1>
+  <p>You're logged in as <strong>{{ user.get_username }}</strong>, but this account hasn't been given access to {% photos_site_name %}.</p>
+  <p class="muted">Ask the site's administrator to grant you access, then reload this page.</p>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Log out</button></form>
+</section>
+{% endblock %}

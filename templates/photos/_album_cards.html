@@ -1,0 +1,13 @@
+{% if albums %}
+<ul class="album-grid">
+  {% for album in albums %}
+  <li>
+    <a class="album-card" href="{% url 'album_detail' album.id %}">
+      {% if album.cover_url %}<img src="{{ album.cover_url }}" alt="" loading="lazy">{% else %}<div class="no-cover">No photos</div>{% endif %}
+      <span class="album-name">{{ album.name }}</span>
+      <span class="muted">{{ album.n_photos }} photo{{ album.n_photos|pluralize }} · {{ album.my_role|capfirst }}{% if album.my_role != "owner" %} · from {{ album.owner.username }}{% endif %}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="muted">{{ empty }}</p>{% endif %}

@@ -1,0 +1,20 @@
+{% extends "photos/base.html" %}
+{% block title %}Albums{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Albums</h1>
+  <details class="new-album">
+    <summary class="button primary">New album</summary>
+    <form method="post" action="{% url 'album_create' %}" class="card">{% csrf_token %}
+      {{ form.as_p }}
+      <button class="primary">Create</button>
+    </form>
+  </details>
+</div>
+
+<h2>My albums</h2>
+{% include "photos/_album_cards.html" with albums=owned empty="You haven't created any albums yet." %}
+
+<h2>Shared with me</h2>
+{% include "photos/_album_cards.html" with albums=shared empty="No one has shared an album with you yet." %}
+{% endblock %}

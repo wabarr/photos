@@ -1,0 +1,9 @@
+{% extends "photos/base.html" %}
+{% load static %}
+{% block title %}All photos{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'photos/vendor/photoswipe/photoswipe.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>All photos</h1></div>
+{% include "photos/_gallery.html" %}
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'photos/js/gallery.js' %}" id="gallery-script"></script>{% endblock %}

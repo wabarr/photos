@@ -1,0 +1,25 @@
+{% extends "photos/base.html" %}
+{% load static %}
+{% block title %}{{ album.name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'photos/vendor/photoswipe/photoswipe.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ album.name }}</h1>
+    {% if album.description %}<p class="muted">{{ album.description }}</p>{% endif %}
+    <p class="muted">You are {{ role|capfirst }}{% if not is_owner %} · owned by {{ album.owner.username }}{% endif %}</p>
+  </div>
+  <div class="actions">
+    {% if can_edit %}<a class="button primary" href="{% url 'upload' %}?album={{ album.id }}">Upload</a>{% endif %}
+    {% if is_owner %}
+      <a class="button" href="{% url 'album_members' album.id %}">Sharing</a>
+      <button type="button" class="button" id="rename-album">Rename</button>
+      <button type="button" class="button danger" id="delete-album">Delete album</button>
+    {% endif %}
+  </div>
+</div>
+{% include "photos/_gallery.html" %}
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{% static 'photos/js/gallery.js' %}" data-album-id="{{ album.id }}" data-album-name="{{ album.name }}" id="gallery-script"></script>
+{% endblock %}

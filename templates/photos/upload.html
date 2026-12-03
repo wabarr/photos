@@ -1,0 +1,27 @@
+{% extends "photos/base.html" %}
+{% load static %}
+{% block title %}Upload{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'photos/vendor/uppy/uppy.min.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Upload photos</h1></div>
+{% if albums %}
+<div class="toolbar">
+  <label>Album
+    <select id="album-select">
+      {% for a in albums %}<option value="{{ a.id }}" {% if selected == a.id|stringformat:"s" %}selected{% endif %}>{{ a.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Tags for this batch <input id="batch-tags" type="text" placeholder="comma, separated"></label>
+  <a id="view-album" href="#">View album →</a>
+</div>
+<p class="muted">Photos are resized in your browser (max 2560px) with a 400px thumbnail before upload. Originals are not stored.</p>
+<div id="uploader"></div>
+{% else %}
+<p>You need an album you own or contribute to. <a href="{% url 'album_list' %}">Create one</a>.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if albums %}
+<script type="module" src="{% static 'photos/js/upload.js' %}"></script>
+{% endif %}
+{% endblock %}

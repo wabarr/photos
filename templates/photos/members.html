@@ -1,0 +1,42 @@
+{% extends "photos/base.html" %}
+{% block title %}Sharing · {{ album.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Sharing “{{ album.name }}”</h1>
+  <a href="{% url 'album_detail' album.id %}">← Back to album</a>
+</div>
+<section class="card">
+  <h2>Add someone</h2>
+  <form method="post" class="row">{% csrf_token %}
+    <input type="hidden" name="action" value="add">
+    {{ form.user.label_tag }} {{ form.user }} {{ form.role.label_tag }} {{ form.role }}
+    <button class="primary">Share</button>
+  </form>
+  <p class="muted"><strong>Viewer</strong>: see photos. <strong>Contributor</strong>: also upload, tag, and fix dates. Only you can delete or move photos and manage sharing. People must already have access to the photo site to be added.</p>
+</section>
+<section class="card">
+  <h2>People with access</h2>
+  <table class="members">
+    <tr><td>{{ album.owner.username }}</td><td>Owner</td><td></td></tr>
+    {% for m in members %}
+    <tr>
+      <td>{{ m.user.username }} <span class="muted">{{ m.user.email }}</span>{% if not m.has_site_access %} <span class="chip" title="An administrator must grant photo-site access before they can see this album">no site access</span>{% endif %}</td>
+      <td>
+        <form method="post" class="inline">{% csrf_token %}
+          <input type="hidden" name="action" value="role"><input type="hidden" name="membership" value="{{ m.pk }}">
+          <select name="role" onchange="this.form.submit()">
+            {% for r in roles %}<option value="{{ r }}" {% if m.role == r %}selected{% endif %}>{{ r|capfirst }}</option>{% endfor %}
+          </select>
+        </form>
+      </td>
+      <td>
+        <form method="post" class="inline">{% csrf_token %}
+          <input type="hidden" name="action" value="remove"><input type="hidden" name="membership" value="{{ m.pk }}">
+          <button class="link danger">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}<tr><td colspan="3" class="muted">Only you can see this album.</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

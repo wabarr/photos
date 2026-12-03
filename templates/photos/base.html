@@ -1,0 +1,31 @@
+{% load static photos_tags %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Photos{% endblock %} · {% photos_site_name %}</title>
+  <link rel="stylesheet" href="{% static 'photos/css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'album_list' %}">{% photos_site_name %}</a>
+    {% if user.is_authenticated %}
+    <nav>
+      <a href="{% url 'album_list' %}">Albums</a>
+      <a href="{% url 'all_photos' %}">All photos</a>
+      <a href="{% url 'upload' %}">Upload</a>
+      <a href="{% url 'password_change' %}">Password</a>
+      <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}
+        <button class="link">Log out {{ user.username }}</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
