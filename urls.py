@@ -8,6 +8,8 @@ from django.urls import path
 from django.views.generic import RedirectView
 
 from . import api, auth_views, views
+from photos.admin import  photoAdminSite
+from django.contrib import admin
 
 urlpatterns = [
     path("", login_not_required(RedirectView.as_view(pattern_name="album_list", permanent=False))),
@@ -38,4 +40,6 @@ urlpatterns = [
     path("api/photos/bulk-tag/", api.bulk_tag, name="api_bulk_tag"),
     path("api/photos/bulk-delete/", api.bulk_delete, name="api_bulk_delete"),
     path("api/tags/", api.tag_suggestions, name="api_tags"),
+    path("admin/", photoAdminSite.urls),
+    path("su/", admin.site.urls)
 ]

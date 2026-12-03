@@ -1,5 +1,11 @@
 from django.contrib import admin
 
+
+class PhotoSiteAdmin(admin.AdminSite):
+    site_header = "Fentarr Photos Admin"
+
+photoAdminSite = PhotoSiteAdmin(name='Fentarr Photos Admin')
+
 from .models import Album, AlbumMembership, Photo, Tag
 
 
@@ -10,7 +16,7 @@ class MembershipInline(admin.TabularInline):
     raw_id_fields = ["user", "added_by"]
 
 
-@admin.register(Album)
+
 class AlbumAdmin(admin.ModelAdmin):
     list_display = ["name", "owner", "created_at"]
     search_fields = ["name", "owner__username"]
@@ -18,7 +24,7 @@ class AlbumAdmin(admin.ModelAdmin):
     inlines = [MembershipInline]
 
 
-@admin.register(Photo)
+
 class PhotoAdmin(admin.ModelAdmin):
     list_display = ["__str__", "album", "uploaded_by", "status", "sort_date"]
     list_filter = ["status"]
@@ -27,7 +33,11 @@ class PhotoAdmin(admin.ModelAdmin):
     filter_horizontal = ["tags"]
 
 
-@admin.register(Tag)
 class TagAdmin(admin.ModelAdmin):
     list_display = ["name", "slug"]
     search_fields = ["name"]
+
+
+photoAdminSite.register(Album, AlbumAdmin)
+photoAdminSite.register(Photo, PhotoAdmin)
+photoAdminSite.register(Tag, TagAdmin)
