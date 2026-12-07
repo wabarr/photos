@@ -70,6 +70,14 @@ input, select, textarea { font: inherit; padding: .4rem .55rem; border: 1px soli
 .select-toggle-row { display: flex; justify-content: flex-end; margin: -.25rem 0 .5rem; }
 .select-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .tile.selected img { outline: 3px solid var(--accent); outline-offset: -3px; }
+/* Favorite star: always shown once starred; otherwise on hover (or always on touchscreens). */
+.tile .fav { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: rgba(0,0,0,.35); cursor: pointer; opacity: 0; transition: opacity .15s, transform .1s; }
+.tile .fav svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linejoin: round; }
+.tile .fav.on svg { fill: #f5c518; stroke: #f5c518; }
+.tile:hover .fav, .tile .fav:focus-visible, .tile .fav.on { opacity: 1; }
+.tile .fav:active { transform: scale(.88); }
+.toolbar label.fav-filter { flex-direction: row; align-items: center; gap: .35rem; font-size: .9rem; color: var(--fg); align-self: center; flex: 0 0 auto; white-space: nowrap; }
 .pager { display: flex; justify-content: center; gap: 1.5rem; margin-top: 2rem; }
 
 .members { width: 100%; border-collapse: collapse; }
@@ -79,6 +87,8 @@ input, select, textarea { font: inherit; padding: .4rem .55rem; border: 1px soli
    since a tap on the photo opens the lightbox. */
 @media (hover: none) {
   .tile .select { width: 26px; height: 26px; }
+  .tile .fav { opacity: .85; }
+  .tile .fav.on { opacity: 1; }
 }
 
 /* Phones */

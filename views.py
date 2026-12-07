@@ -14,7 +14,7 @@ from . import storage
 from .conf import photo_settings
 from .decorators import photos_login_required
 from .forms import AlbumForm, MemberForm
-from .models import Album, AlbumMembership, Photo, Role, Tag
+from .models import Album, AlbumMembership, Favorite, Photo, Role, Tag
 from .permissions import (
     albums_with_role,
     get_album_or_404,
@@ -25,15 +25,18 @@ from .permissions import (
 
 
 def _filter_photos(request, qs):
-    """Apply ?tag=&sort=&from=&to= to a photo queryset. Returns (qs, filters)."""
+    """Apply ?tag=&fav=&sort=&from=&to= to a photo queryset. Returns (qs, filters)."""
     filters = {
         "tag": request.GET.get("tag", ""),
+        "fav": request.GET.get("fav") == "1",
         "sort": "oldest" if request.GET.get("sort") == "oldest" else "newest",
         "from": request.GET.get("from", ""),
         "to": request.GET.get("to", ""),
     }
     if filters["tag"]:
         qs = qs.filter(tags__slug=filters["tag"])
+    if filters["fav"]:
+        qs = qs.filter(favorites__user=request.user)
     tz = timezone.get_current_timezone()
     if d := parse_date(filters["from"] or ""):
         qs = qs.filter(sort_date__gte=datetime.combine(d, time.min, tz))
@@ -48,8 +51,12 @@ def _gallery_context(request, base_qs):
     page = Paginator(qs.select_related("album").prefetch_related("tags"),
                      photo_settings.PER_PAGE).get_page(request.GET.get("page"))
     photos = list(page.object_list)
+    favorite_ids = set(
+        Favorite.objects.filter(user=request.user, photo__in=photos).values_list("photo_id", flat=True)
+    )
     for p in photos:
         p.urls = storage.photo_urls(p)
+        p.is_favorite = p.id in favorite_ids
     months = [
         (month, list(items))
         for month, items in groupby(photos, key=lambda p: timezone.localtime(p.sort_date).strftime("%B %Y"))

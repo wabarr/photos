@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
 
-from photos.models import Album, AlbumMembership, Photo, Role, Tag
+from photos.models import Album, AlbumMembership, Favorite, Photo, Role, Tag
 
 from .helpers import AlbumFixtureMixin, make_photo
 
@@ -253,3 +253,64 @@ class SignPutTests(TestCase):
         with mock.patch.object(storage, "_bucket", return_value=mock.Mock(blob=mock.Mock(return_value=blob))):
             result = storage.sign_put("k", "image/jpeg", 100)
         self.assertEqual(result["headers"], {"Content-Type": "image/jpeg", "x-goog-content-length-range": "0,100"})
+
+
+class FavoriteTests(AlbumFixtureMixin, MockStorageMixin, TestCase):
+    def url(self, photo=None):
+        return f"/api/photos/{(photo or self.photo).id}/favorite/"
+
+    def test_any_role_can_star_and_unstar(self):
+        for user in (self.owner, self.contributor, self.viewer):
+            self.as_user(user)
+            r = self.post(self.url(), {"favorite": True})
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(r.json(), {"id": str(self.photo.id), "favorite": True})
+            self.assertTrue(Favorite.objects.filter(user=user, photo=self.photo).exists())
+            self.assertEqual(self.post(self.url(), {"favorite": False}).status_code, 200)
+            self.assertFalse(Favorite.objects.filter(user=user, photo=self.photo).exists())
+
+    def test_starring_twice_is_harmless(self):
+        self.as_user(self.viewer)
+        self.post(self.url(), {"favorite": True})
+        self.assertEqual(self.post(self.url(), {"favorite": True}).status_code, 200)
+        self.assertEqual(Favorite.objects.filter(user=self.viewer).count(), 1)
+
+    def test_outsiders_and_bad_requests(self):
+        self.as_user(self.stranger)
+        self.assertEqual(self.post(self.url(), {"favorite": True}).status_code, 404)
+        self.as_user(self.viewer)
+        self.assertEqual(self.post(self.url(), {"favorite": "yes"}).status_code, 400)
+        pending = make_photo(self.album, self.owner, status=Photo.Status.PENDING)
+        self.assertEqual(self.post(self.url(pending), {"favorite": True}).status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.post(self.url(), {"favorite": True}).status_code, 401)
+        self.assertFalse(Favorite.objects.exists())
+
+    def test_gallery_shows_only_my_stars(self):
+        Favorite.objects.create(user=self.viewer, photo=self.photo)
+        page = f"/albums/{self.album.id}/"
+        self.as_user(self.viewer)
+        r = self.client.get(page)
+        self.assertTrue(r.context["months"][0][1][0].is_favorite)
+        self.assertContains(r, 'class="fav on"')
+        self.as_user(self.owner)
+        r = self.client.get(page)
+        self.assertFalse(r.context["months"][0][1][0].is_favorite)
+        self.assertNotContains(r, 'class="fav on"')
+
+    def test_favorites_filter(self):
+        other = make_photo(self.album, self.owner)
+        Favorite.objects.create(user=self.viewer, photo=self.photo)
+        Favorite.objects.create(user=self.owner, photo=other)  # someone else's star
+        self.as_user(self.viewer)
+        for page in (f"/albums/{self.album.id}/?fav=1", "/photos/?fav=1"):
+            ids = [p.id for _, photos in self.client.get(page).context["months"] for p in photos]
+            self.assertEqual(ids, [self.photo.id], page)
+        ids = [p.id for _, photos in self.client.get(f"/albums/{self.album.id}/").context["months"] for p in photos]
+        self.assertCountEqual(ids, [self.photo.id, other.id])
+
+    def test_deleting_a_photo_removes_its_stars(self):
+        Favorite.objects.create(user=self.viewer, photo=self.photo)
+        self.as_user(self.owner)
+        self.assertEqual(self.post(f"/api/photos/{self.photo.id}/", method="delete").status_code, 200)
+        self.assertFalse(Favorite.objects.exists())

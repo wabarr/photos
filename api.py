@@ -14,7 +14,7 @@ from django.views.decorators.http import require_http_methods
 
 from . import storage
 from .conf import photo_settings
-from .models import Album, Photo, Role, Tag
+from .models import Album, Favorite, Photo, Role, Tag
 from .permissions import get_album_or_404, get_photo_or_404, has_site_access, visible_photos
 
 
@@ -182,6 +182,21 @@ def photo_tags(request, photo_id):
     _apply_tags(photo, _str_list(request.json.get("add"), "add"),
                 _str_list(request.json.get("remove"), "remove"))
     return JsonResponse({"id": str(photo.id), "tags": _tags_json(photo)})
+
+
+@api_view("POST")
+def photo_favorite(request, photo_id):
+    """Star or unstar a photo for the current user. Body: {"favorite": true|false}.
+    Any role can do this: favorites are personal and change nothing others see."""
+    photo, _ = get_photo_or_404(request.user, photo_id, Role.VIEWER)
+    favorite = request.json.get("favorite")
+    if not isinstance(favorite, bool):
+        raise BadRequest("favorite must be true or false")
+    if favorite:
+        Favorite.objects.get_or_create(user=request.user, photo=photo)
+    else:
+        Favorite.objects.filter(user=request.user, photo=photo).delete()
+    return JsonResponse({"id": str(photo.id), "favorite": favorite})
 
 
 def _photos_for_bulk(user, ids, min_role):

@@ -117,3 +117,18 @@ class Photo(models.Model):
 
     def update_sort_date(self):
         self.sort_date = self.taken_at or self.uploaded_at
+
+
+class Favorite(models.Model):
+    """A user's personal star on a photo. Anyone who can see the photo can star it;
+    favorites are private to each user."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="photo_favorites")
+    photo = models.ForeignKey(Photo, on_delete=models.CASCADE, related_name="favorites")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "photo"], name="unique_photo_favorite")]
+
+    def __str__(self):
+        return f"{self.user} ★ {self.photo}"

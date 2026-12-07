@@ -6,7 +6,7 @@ class PhotoSiteAdmin(admin.AdminSite):
 
 photoAdminSite = PhotoSiteAdmin(name='Fentarr Photos Admin')
 
-from .models import Album, AlbumMembership, Photo, Tag
+from .models import Album, AlbumMembership, Favorite, Photo, Tag
 
 
 class MembershipInline(admin.TabularInline):
@@ -41,3 +41,12 @@ class TagAdmin(admin.ModelAdmin):
 photoAdminSite.register(Album, AlbumAdmin)
 photoAdminSite.register(Photo, PhotoAdmin)
 photoAdminSite.register(Tag, TagAdmin)
+
+
+class FavoriteAdmin(admin.ModelAdmin):
+    list_display = ["user", "photo", "created_at"]
+    search_fields = ["user__username", "photo__title", "photo__original_filename"]
+    raw_id_fields = ["user", "photo"]
+
+
+photoAdminSite.register(Favorite, FavoriteAdmin)

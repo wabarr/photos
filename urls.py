@@ -37,6 +37,7 @@ urlpatterns = [
     path("api/photos/<uuid:photo_id>/finalize/", api.finalize_upload, name="api_finalize"),
     path("api/photos/<uuid:photo_id>/tags/", api.photo_tags, name="api_photo_tags"),
     path("api/photos/<uuid:photo_id>/move/", api.move_photo, name="api_move_photo"),
+    path("api/photos/<uuid:photo_id>/favorite/", api.photo_favorite, name="api_photo_favorite"),
     path("api/photos/bulk-tag/", api.bulk_tag, name="api_bulk_tag"),
     path("api/photos/bulk-delete/", api.bulk_delete, name="api_bulk_delete"),
     path("api/tags/", api.tag_suggestions, name="api_tags"),

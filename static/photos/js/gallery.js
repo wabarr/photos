@@ -86,6 +86,29 @@ if (gallery) {
   lightbox.init();
 }
 
+// ---------- Favorites ----------
+
+function showFavorite(button, on) {
+  button.classList.toggle("on", on);
+  button.setAttribute("aria-pressed", String(on));
+  button.title = on ? "Remove from favorites" : "Add to favorites";
+}
+
+gallery?.addEventListener("click", async (e) => {
+  const button = e.target.closest(".tile .fav");
+  if (!button) return;
+  e.preventDefault();
+  const on = !button.classList.contains("on");
+  showFavorite(button, on); // update right away; undo if the server says no
+  try {
+    const photoId = button.closest(".tile").dataset.photoId;
+    await api(`/api/photos/${photoId}/favorite/`, { body: { favorite: on } });
+  } catch (err) {
+    showFavorite(button, !on);
+    alert(err.message);
+  }
+});
+
 // ---------- Tag suggestions ----------
 
 const datalist = document.getElementById("tag-suggestions");
